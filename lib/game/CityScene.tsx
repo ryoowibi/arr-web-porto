@@ -12,9 +12,11 @@ import { Decor } from "./Decor"
 import { Buildings } from "./Buildings"
 import { Balloon, Dock, Fountain, Lamps, Lighthouse, SignPost, Windmill } from "./Landmarks"
 import { Birds, Clouds, Dust, Fireflies, Rain, Smoke, TargetMarker, emitDust } from "./Effects"
-import { addFish, enterRoom, openGuide, getState, input, markReady, setNear, setState, spawn, toast, useGame } from "./store"
+import { addFish, enterRoom, openGuide, openProfile, getState, input, markReady, setNear, setState, spawn, toast, useGame } from "./store"
+import { Benches, Butterflies, FactCrystals, ProfileBoard, QuestBeacons, ShoreFoam, WindDriver } from "./Extras"
 import { sfx } from "./audio"
 import {
+  BOARD,
   BUILDINGS,
   CLAUDE,
   SEA,
@@ -136,7 +138,7 @@ function CityPlayer() {
     const p = stRef.current!
     const cam = state.camera as PerspectiveCamera
     const gs = getState()
-    input.frozen = gs.panel !== null || gs.cover || gs.guide || spawn.entering
+    input.frozen = gs.panel !== null || gs.profile || gs.cover || gs.guide || spawn.entering
     const it = readIntent(input.camYaw, p.x, p.z)
 
     // ----- horizontal -----
@@ -282,19 +284,23 @@ function CityPlayer() {
       }
     }
     const nearTalk = !nearId && !nearFish && Math.hypot(p.x - CLAUDE.x, p.z - CLAUDE.z) < 3.2
+    const dBoard = Math.hypot(p.x - BOARD.x, p.z - BOARD.z)
+    const nearBoard = !nearId && !nearFish && !(nearTalk && Math.hypot(p.x - CLAUDE.x, p.z - CLAUDE.z) < dBoard) && dBoard < 3
+    const talk = nearTalk && !nearBoard
     const f = fishing
     if (f.state !== 0 && (!nearFish || sp > 1.5 || !p.onGround)) {
       f.state = 0
       setState({ fishState: "idle" })
     }
-    const key = nearId || (nearFish ? "fish" : nearTalk ? "talk" : "")
+    const key = nearId || (nearFish ? "fish" : nearBoard ? "board" : talk ? "talk" : "")
     if (key !== p.nearId) {
       p.nearId = key
       if (nearId) {
         const d = DOORS.find((q) => q.id === nearId)!
         setNear({ kind: "door", id: d.id, label: d.name })
       } else if (nearFish) setNear({ kind: "fish", id: "fish", label: "the water" })
-      else if (nearTalk) setNear({ kind: "talk", id: "claude", label: "Claude" })
+      else if (nearBoard) setNear({ kind: "board", id: "profile", label: "Dedeo's profile" })
+      else if (talk) setNear({ kind: "talk", id: "claude", label: "Claude" })
       else setNear(null)
     }
     if (f.state === 1) {
@@ -319,7 +325,10 @@ function CityPlayer() {
         if (nearId) {
           sfx.door()
           enterRoom(nearId as BuildingId)
-        } else if (nearTalk) {
+        } else if (nearBoard) {
+          sfx.click()
+          openProfile()
+        } else if (talk) {
           sfx.click()
           openGuide()
         } else if (nearFish) {
@@ -673,8 +682,10 @@ export function CityScene() {
   return (
     <>
       <Lighting />
+      <WindDriver />
       <Terrain />
       <Sea />
+      <ShoreFoam />
       <Decor />
       <Buildings />
       <Dock />
@@ -684,6 +695,11 @@ export function CityScene() {
       <Fountain />
       <Lamps />
       <SignPost />
+      <ProfileBoard />
+      <Benches />
+      <FactCrystals />
+      <QuestBeacons />
+      <Butterflies />
       <Clouds />
       <Birds />
       <Smoke />

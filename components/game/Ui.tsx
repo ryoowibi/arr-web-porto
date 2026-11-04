@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { CHARACTER_INFO, PROFILE, SECTIONS, type SectionId } from "@/lib/content"
+import { CHARACTER_INFO, FACTS, PROFILE, QUICK, SECTIONS, type SectionId } from "@/lib/content"
 import {
   backToSelect,
   exitRoom,
@@ -9,15 +9,18 @@ import {
   input,
   openGuide,
   openPanel,
+  openProfile,
   setState,
   startExplore,
   toggleNight,
   toggleWeather,
   useGame,
+  walkTo as walkToTarget,
 } from "@/lib/game/store"
 import { initAudio, setMuted, sfx } from "@/lib/game/audio"
-import { buildingById, doorPoint, heightAt, islandRadius, ISLAND_R, BUILDINGS } from "@/lib/game/world"
+import { heightAt, islandRadius, ISLAND_R, BUILDINGS } from "@/lib/game/world"
 import { player } from "@/lib/game/env"
+import { FactCard, QuestTracker } from "./Discovery"
 
 // ---------- cover (circle wipe) ----------
 export function Cover() {
@@ -37,7 +40,7 @@ export function SelectUI() {
   }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (getState().phase !== "select") return
+      if (getState().phase !== "select" || getState().profile) return
       if (e.key === "ArrowLeft") setState({ character: 0 })
       if (e.key === "ArrowRight") setState({ character: 1 })
       if (e.key === "Enter") {
@@ -53,7 +56,9 @@ export function SelectUI() {
       <div className="select-title">
         <p className="kicker">Interactive portfolio</p>
         <h1>{PROFILE.worldName}</h1>
-        <p className="muted">Choose your explorer, then walk into my work.</p>
+        <p className="muted">
+          Hi, I&apos;m {PROFILE.nick}, a {PROFILE.role}. Pick an explorer and walk through my work.
+        </p>
       </div>
       <div className="select-bottom">
         <div className="char-cards" role="radiogroup" aria-label="Choose a character">
@@ -77,6 +82,16 @@ export function SelectUI() {
         </div>
         <button className="btn btn-primary btn-xl" onClick={go}>
           Explore
+        </button>
+        <button
+          className="link-btn"
+          onClick={() => {
+            initAudio()
+            sfx.click()
+            openProfile()
+          }}
+        >
+          In a hurry? See my profile in 30 seconds →
         </button>
         <p className="muted small hint-desktop">← → choose · Enter to start</p>
       </div>
@@ -114,6 +129,7 @@ function Minimap() {
       }
     }
     const colors: Record<string, string> = { about: "#fbbf24", projects: "#818cf8", skills: "#34d399", contact: "#fb7185" }
+    let pulse = 0
     let raf = 0
     let last = 0
     const draw = (t: number) => {
@@ -126,13 +142,22 @@ function Minimap() {
       g.arc(MAP / 2, MAP / 2, MAP / 2 - 1, 0, Math.PI * 2)
       g.clip()
       g.drawImage(base, 0, 0)
+      const gs = getState()
+      pulse = (pulse + 1) % 10
+      for (let i = 0; i < FACTS.length; i++) {
+        if (gs.facts[i]) continue
+        g.fillStyle = pulse < 5 ? "#c4f1ff" : "#7dd3fc"
+        g.beginPath()
+        g.arc((FACTS[i].x / WORLD + 0.5) * MAP, (FACTS[i].z / WORLD + 0.5) * MAP, 1.8, 0, Math.PI * 2)
+        g.fill()
+      }
       for (const b of BUILDINGS) {
         g.fillStyle = colors[b.id]
         g.beginPath()
         g.arc((b.x / WORLD + 0.5) * MAP, (b.z / WORLD + 0.5) * MAP, 3.2, 0, Math.PI * 2)
         g.fill()
-        g.strokeStyle = "#0b1020"
-        g.lineWidth = 1
+        g.strokeStyle = gs.visited[b.id] ? "#ffffff" : "#0b1020"
+        g.lineWidth = gs.visited[b.id] ? 1.6 : 1
         g.stroke()
       }
       const px = (player.x / WORLD + 0.5) * MAP
@@ -175,16 +200,19 @@ export function Hud() {
   const toastMsg = useGame((s) => s.toast)
   const places = useGame((s) => s.places)
   const panel = useGame((s) => s.panel)
+  const profile = useGame((s) => s.profile)
   const [coarse, setCoarse] = useState(false)
-  useEffect(() => setCoarse(window.matchMedia("(pointer: coarse)").matches), [])
+  useEffect(() => {
+    const c = window.matchMedia("(pointer: coarse)").matches
+    setCoarse(c)
+    // small screens start with the tracker folded so the world stays visible
+    if (c && window.innerWidth < 700) setState({ quest: false })
+  }, [])
 
-  if (phase === "select" || panel) return null
+  if (phase === "select" || panel || profile) return null
 
   const walkTo = (id: SectionId) => {
-    const d = doorPoint(buildingById(id))
-    input.targetX = d.x
-    input.targetZ = d.z
-    input.targetActive = true
+    walkToTarget(id)
     setState({ places: false })
     sfx.click()
   }
@@ -192,6 +220,18 @@ export function Hud() {
   return (
     <div className="hud">
       <div className="hud-top-left">
+        <button
+          className="pill me"
+          onClick={() => {
+            sfx.click()
+            openProfile()
+          }}
+          aria-label={`Open ${PROFILE.nick}'s profile card`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={QUICK.avatar} alt="" width={26} height={26} />
+          <span className="lbl">{PROFILE.nick}</span>
+        </button>
         {phase === "room" ? (
           <button className="pill" onClick={() => exitRoom()}>
             ← Exit
@@ -257,6 +297,11 @@ export function Hud() {
         )}
       </div>
 
+      <div className="hud-left">
+        <QuestTracker />
+      </div>
+      <FactCard />
+
       {phase === "city" && (
         <div className="hud-map">
           <Minimap />
@@ -272,7 +317,7 @@ export function Hud() {
             </span>
           ) : (
             <span>
-              {near.kind === "door" ? "Enter" : near.kind === "exit" ? "Exit" : near.kind === "talk" ? "Talk to" : "Open"} <strong>{near.label}</strong>
+              {near.kind === "door" ? "Enter" : near.kind === "exit" ? "Exit" : near.kind === "talk" ? "Talk to" : near.kind === "board" ? "Read" : "Open"} <strong>{near.label}</strong>
             </span>
           )}
         </div>
@@ -298,13 +343,14 @@ export function TouchControls() {
   const phase = useGame((s) => s.phase)
   const near = useGame((s) => s.near)
   const panel = useGame((s) => s.panel)
+  const profile = useGame((s) => s.profile)
   const [coarse, setCoarse] = useState(false)
   const [stick, setStick] = useState<{ bx: number; by: number; kx: number; ky: number } | null>(null)
   const id = useRef<number | null>(null)
 
   useEffect(() => setCoarse(window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window), [])
 
-  if (!coarse || phase === "select" || panel) return null
+  if (!coarse || phase === "select" || panel || profile) return null
 
   const R = 56
   const update = (cx: number, cy: number, bx: number, by: number) => {
@@ -390,7 +436,7 @@ export function TouchControls() {
           }}
           aria-label="Enter"
         >
-          {near ? (near.kind === "exit" ? "Exit" : near.kind === "door" ? "Enter" : near.kind === "fish" ? "Fish" : near.kind === "talk" ? "Talk" : "Open") : "Enter"}
+          {near ? (near.kind === "exit" ? "Exit" : near.kind === "door" ? "Enter" : near.kind === "fish" ? "Fish" : near.kind === "talk" ? "Talk" : near.kind === "board" ? "Read" : "Open") : "Enter"}
         </button>
       </div>
     </>
@@ -405,6 +451,9 @@ export function Fallback() {
         <p className="kicker">Interactive portfolio</p>
         <h1>{PROFILE.worldName}</h1>
         <p className="muted">Your browser cannot run the 3D world (WebGL is unavailable), so here are the places directly.</p>
+        <button className="btn btn-primary" onClick={() => openProfile()}>
+          See my profile
+        </button>
         <div className="fallback-list">
           {SECTIONS.map((s) => (
             <button key={s.id} className="char-card active" onClick={() => openPanel(`section:${s.id}`)}>

@@ -178,6 +178,35 @@ export const SECTIONS: { id: SectionId; building: string; section: string; blurb
   { id: "contact", building: "Post Office", section: "Contact", blurb: "Say hello" },
 ]
 
+// Quick profile card: the 30-second version for visitors who do not want to play.
+export const QUICK = {
+  photo: "/my-pictures.png",
+  avatar: "/profile.png",
+  status: "Open to Mobile & Backend roles",
+  highlights: [
+    { value: "1+", label: "years building apps" },
+    { value: String(PROJECTS.length), label: "projects shipped" },
+    { value: "30%", label: "faster delivery with Agile" },
+  ],
+  stack: ["Kotlin", "Jetpack Compose", "Flutter", "React Native", "Node.js", "PostgreSQL", "Docker"],
+  featured: [0, 1, 2], // indexes into PROJECTS
+}
+
+// Fact crystals hidden around the island. Each one teaches the visitor something about Dedeo.
+export type Fact = { x: number; z: number; where: string; text: string; cta?: { label: string; panel?: string; walk?: SectionId } }
+export const FACTS: Fact[] = [
+  { x: -45, z: -29, where: "Windmill hill", text: "Dedeo's go-to stack for Android is Kotlin with Jetpack Compose.", cta: { label: "See all skills", walk: "skills" } },
+  { x: 58, z: -44, where: "Lighthouse", text: "He is based in Yogyakarta, Indonesia, and happy to work remotely or on site." },
+  { x: 0, z: 80, where: "The dock", text: "He graduated with a Bachelor's degree in Informatics and kept building products on the side.", cta: { label: "Read his journey", panel: "about:journey" } },
+  { x: 4.5, z: -25, where: "Bowling lane", text: "He has delivered projects 30% faster by working with Agile methodologies." },
+  { x: -27, z: -27, where: "Behind My House", text: "He has 1+ years of experience building high-performance Android apps.", cta: { label: "Read the intro", panel: "about:intro" } },
+  { x: 30, z: -25, where: "Gallery garden", text: "He has shipped 11 projects, from AI assistants to Web3 platforms.", cta: { label: "Go to the Gallery", walk: "projects" } },
+  { x: -30, z: 22, where: "Workshop yard", text: "PresentDW, one of his apps, combines geolocation, QR codes and face recognition for tamper-resistant attendance.", cta: { label: "Open PresentDW", panel: "project:1" } },
+  { x: -12, z: 60, where: "South meadow", text: "Morket-ai is his Flutter + Node.js shopping assistant powered by Together AI.", cta: { label: "Open Morket-ai", panel: "project:0" } },
+  { x: -46, z: -58, where: "Island peak", text: "He builds for Web3 too: Clarylisk and Napnad use Ethers.js and IPFS.", cta: { label: "Open Clarylisk", panel: "project:2" } },
+  { x: 40, z: 60, where: "East beach", text: "He is open to Mobile and Backend roles. The Post Office has every way to reach him.", cta: { label: "Contact Dedeo", panel: "section:contact" } },
+]
+
 export type CharacterInfo = { name: string; blurb: string }
 export const CHARACTER_INFO: CharacterInfo[] = [
   { name: "Kai", blurb: "Maroon hoodie, round glasses" },
@@ -185,7 +214,7 @@ export const CHARACTER_INFO: CharacterInfo[] = [
 ]
 
 // Guide dialogue (scripted). Each node: what the guide says and the answers the visitor can pick.
-export type GuideAction = { label: string; next?: string; walk?: SectionId | "dock" }
+export type GuideAction = { label: string; next?: string; walk?: SectionId | "dock"; profile?: boolean }
 export type GuideNode = { text: string; actions: GuideAction[] }
 
 export const GUIDE_AVATAR = "Claude"
@@ -193,6 +222,7 @@ export const GUIDE: Record<string, GuideNode> = {
   root: {
     text: "Hi, I'm Claude, your guide to Dedeo's World. This island is the portfolio of Yoannes De Deo Haryo Wibisono, a Mobile and Backend Developer. Where would you like to start?",
     actions: [
+      { label: "Give me the 30-second version", next: "quick" },
       { label: "Who is Dedeo?", next: "about" },
       { label: "Show me his projects", next: "projects" },
       { label: "What can he build?", next: "skills" },
@@ -229,6 +259,13 @@ export const GUIDE: Record<string, GuideNode> = {
       { label: "Ask something else", next: "root" },
     ],
   },
+  quick: {
+    text: "Short on time? Dedeo is a Mobile and Backend Developer from Yogyakarta: Kotlin, Flutter and Node.js, 11 projects shipped, and open to new roles. His profile card has his CV and contacts in one place.",
+    actions: [
+      { label: "Open his profile card", profile: true },
+      { label: "Ask something else", next: "root" },
+    ],
+  },
   fish: {
     text: "Follow the south path to the dock. Stand near the end, face the water and press E to cast. When the bobber dips and the prompt says Bite, press E again to reel in. Don't be too early!",
     actions: [
@@ -237,7 +274,7 @@ export const GUIDE: Record<string, GuideNode> = {
     ],
   },
   free: {
-    text: "Sure! Move with WASD or the joystick, Shift to run, Space to jump, and click the ground to walk. Open Places for shortcuts, or call me any time with the Guide button.",
+    text: "Sure! Move with WASD or the joystick, Shift to run, Space to jump, and click the ground to walk. Visit all four houses and find the 10 glowing crystals to learn everything about Dedeo. The tracker on the left shows your progress.",
     actions: [{ label: "Got it", walk: undefined }],
   },
 }

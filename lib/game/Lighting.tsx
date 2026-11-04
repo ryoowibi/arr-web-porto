@@ -42,6 +42,10 @@ const hemiSkyNight = C("#4856a8")
 const hemiGndDay = C("#74905a")
 const hemiGndNight = C("#1c2440")
 
+const sunGlow = C("#ffd89a")
+const moonGlow = C("#9fb4ff")
+const hazeDay = C("#ffe9c7")
+const hazeNight = C("#3a3f80")
 const sunDir = new Vector3(0.5, 0.7, 0.5).normalize()
 const moonDir = new Vector3(-0.45, 0.6, -0.5).normalize()
 const tmpA = new Color()
@@ -62,10 +66,18 @@ void main() {
 const skyFrag = /* glsl */ `
 uniform vec3 uTop;
 uniform vec3 uBot;
+uniform vec3 uSun;
+uniform vec3 uGlow;
+uniform vec3 uHaze;
 varying vec3 vDir;
 void main() {
-  float h = clamp(vDir.y * 1.25 + 0.08, 0.0, 1.0);
+  vec3 dir = normalize(vDir);
+  float h = clamp(dir.y * 1.25 + 0.08, 0.0, 1.0);
   vec3 col = mix(uBot, uTop, pow(h, 0.7));
+  // warm haze hugging the horizon, and a soft halo around the sun / moon
+  col += uHaze * pow(1.0 - abs(dir.y), 6.0) * 0.35;
+  float s = max(dot(dir, uSun), 0.0);
+  col += uGlow * (pow(s, 6.0) * 0.28 + pow(s, 48.0) * 0.55);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }
@@ -86,7 +98,13 @@ export function Lighting({ shadows = true }: { shadows?: boolean }) {
   const skyMat = useMemo(
     () =>
       new ShaderMaterial({
-        uniforms: { uTop: { value: new Color() }, uBot: { value: new Color() } },
+        uniforms: {
+          uTop: { value: new Color() },
+          uBot: { value: new Color() },
+          uSun: { value: new Vector3() },
+          uGlow: { value: new Color() },
+          uHaze: { value: new Color() },
+        },
         vertexShader: skyVert,
         fragmentShader: skyFrag,
         side: BackSide,
@@ -140,6 +158,10 @@ export function Lighting({ shadows = true }: { shadows?: boolean }) {
     const bot = mix(tmpB, dayBot, nightBot, n).lerp(rainBot, r * (1 - n * 0.6))
     ;(skyMat.uniforms.uTop.value as Color).copy(top)
     ;(skyMat.uniforms.uBot.value as Color).copy(bot)
+    ;(skyMat.uniforms.uSun.value as Vector3).copy(n > 0.5 ? moonDir : sunDir)
+    const glowK = n > 0.5 ? (n - 0.5) * 0.6 : (1 - n * 2) * (1 - r * 0.85)
+    ;(skyMat.uniforms.uGlow.value as Color).copy(n > 0.5 ? moonGlow : sunGlow).multiplyScalar(glowK)
+    ;(skyMat.uniforms.uHaze.value as Color).copy(hazeDay).lerp(hazeNight, n).multiplyScalar(1 - r * 0.7)
 
     const fog = scene.fog as Fog | null
     if (fog) {

@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from "react"
+import { DOCK_Z, buildingById, doorPoint } from "./world"
 
 export type Phase = "select" | "city" | "room"
 export type RoomId = "about" | "projects" | "skills" | "contact"
 export type Weather = "clear" | "rain"
 
-export type Near = { kind: "door" | "station" | "exit" | "fish" | "talk"; id: string; label: string } | null
+export type Near = { kind: "door" | "station" | "exit" | "fish" | "talk" | "board"; id: string; label: string } | null
 export type FishState = "idle" | "wait" | "bite"
 
 export type GameState = {
@@ -23,6 +24,13 @@ export type GameState = {
   toast: { id: number; text: string } | null
   webgl: boolean
   places: boolean
+  // discovery progress (persisted): buildings entered, room stations opened, fact crystals found
+  visited: Record<string, true>
+  seen: Record<string, true>
+  facts: Record<number, true>
+  fact: { id: number; index: number } | null
+  profile: boolean
+  quest: boolean
 }
 
 let state: GameState = {
@@ -41,6 +49,12 @@ let state: GameState = {
   toast: null,
   webgl: true,
   places: false,
+  visited: {},
+  seen: {},
+  facts: {},
+  fact: null,
+  profile: false,
+  quest: true,
 }
 
 const listeners = new Set<() => void>()
@@ -111,6 +125,19 @@ export function clearInput() {
   input.jumpQueued = false
   input.interactQueued = false
   input.targetActive = false
+}
+
+/** Auto-walk the player to a building door (or the dock) using the click-to-walk target. */
+export function walkTo(target: RoomId | "dock") {
+  if (target === "dock") {
+    input.targetX = 0
+    input.targetZ = DOCK_Z + 7.5
+  } else {
+    const d = doorPoint(buildingById(target))
+    input.targetX = d.x
+    input.targetZ = d.z
+  }
+  input.targetActive = true
 }
 
 /** Scene readiness: the scene calls markReady() once it has rendered a few frames. */
@@ -190,6 +217,7 @@ export function enterRoom(room: RoomId) {
     clearInput()
     spawn.entering = false
     setState({ phase: "room", room, near: null, panel: null, places: false })
+    markVisited(room)
   })
 }
 
@@ -203,7 +231,8 @@ export function exitRoom() {
 
 export function openPanel(id: string) {
   clearInput()
-  setState({ panel: id })
+  setState({ panel: id, profile: false })
+  markSeen(id)
 }
 
 export function closePanel() {
@@ -220,6 +249,7 @@ export function toggleWeather() {
 
 export function addFish() {
   setState({ fish: getState().fish + 1 })
+  saveProgress()
 }
 
 export function openGuide() {
@@ -229,4 +259,71 @@ export function openGuide() {
 
 export function closeGuide() {
   setState({ guide: false })
+}
+
+// ---------- discovery progress ----------
+const SAVE_KEY = "dedeo-world-progress-v1"
+
+export function loadProgress() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY)
+    if (!raw) return
+    const p = JSON.parse(raw) as Partial<Pick<GameState, "visited" | "seen" | "facts" | "fish">>
+    setState({ visited: p.visited ?? {}, seen: p.seen ?? {}, facts: p.facts ?? {}, fish: p.fish ?? 0 })
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function saveProgress() {
+  try {
+    const { visited, seen, facts, fish } = state
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ visited, seen, facts, fish }))
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function resetProgress() {
+  setState({ visited: {}, seen: {}, facts: {}, fish: 0, fact: null })
+  saveProgress()
+}
+
+/** Building entered. Returns true the first time. */
+export function markVisited(id: RoomId) {
+  if (state.visited[id]) return false
+  setState({ visited: { ...state.visited, [id]: true } })
+  saveProgress()
+  return true
+}
+
+export function markSeen(id: string) {
+  if (state.seen[id]) return
+  setState({ seen: { ...state.seen, [id]: true } })
+  saveProgress()
+}
+
+let factId = 0
+let factTimer: ReturnType<typeof setTimeout> | undefined
+export function collectFact(index: number) {
+  if (state.facts[index]) return
+  factId += 1
+  setState({ facts: { ...state.facts, [index]: true }, fact: { id: factId, index } })
+  saveProgress()
+  if (factTimer) clearTimeout(factTimer)
+  factTimer = setTimeout(() => setState({ fact: null }), 7000)
+}
+
+export function dismissFact() {
+  if (factTimer) clearTimeout(factTimer)
+  setState({ fact: null })
+}
+
+export function openProfile() {
+  clearInput()
+  setState({ profile: true, places: false })
+}
+
+export function closeProfile() {
+  setState({ profile: false })
 }

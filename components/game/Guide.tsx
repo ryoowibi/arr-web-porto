@@ -2,23 +2,13 @@
 
 import { useEffect, useRef, useState } from "react"
 import { GUIDE, GUIDE_AVATAR, type GuideAction } from "@/lib/content"
-import { closeGuide, input, useGame } from "@/lib/game/store"
-import { buildingById, DOCK_Z, doorPoint } from "@/lib/game/world"
+import { closeGuide, openProfile, useGame, walkTo as walkToTarget } from "@/lib/game/store"
 import { sfx } from "@/lib/game/audio"
 
 type Msg = { from: "claude" | "you"; text: string }
 
 function walkTo(w: GuideAction["walk"]) {
-  if (!w) return
-  if (w === "dock") {
-    input.targetX = 0
-    input.targetZ = DOCK_Z + 7.5
-  } else {
-    const d = doorPoint(buildingById(w))
-    input.targetX = d.x
-    input.targetZ = d.z
-  }
-  input.targetActive = true
+  if (w) walkToTarget(w)
 }
 
 const SEND_OFF = ["On my way, follow the yellow ring!", "Great choice, let's go!", "Lead the way, I'll be right here."]
@@ -91,13 +81,18 @@ export function Guide() {
         setChars(0)
         setLog((l) => [...l, { from: "claude", text: GUIDE[a.next!].text }])
       } else {
-        const msg = a.walk ? SEND_OFF[Math.floor(Math.random() * SEND_OFF.length)] : "Have fun! Call me anytime with the Guide button."
+        const msg = a.profile
+          ? "Here you go! You can reopen it any time from the profile button at the top."
+          : a.walk
+            ? SEND_OFF[Math.floor(Math.random() * SEND_OFF.length)]
+            : "Have fun! Call me anytime with the Guide button."
         setChars(0)
         setBye(true)
         setLog((l) => [...l, { from: "claude", text: msg }])
         const t2 = setTimeout(() => {
           walkTo(a.walk)
           closeGuide()
+          if (a.profile) openProfile()
         }, 1400)
         timers.current.push(t2)
       }
@@ -140,7 +135,7 @@ export function Guide() {
       {ready && !bye && (
         <div className="guide-actions">
           {n.actions.map((a, i) => (
-            <button key={a.label} ref={i === 0 ? firstBtn : undefined} className={a.walk ? "btn btn-primary" : "btn"} onClick={() => pick(a)}>
+            <button key={a.label} ref={i === 0 ? firstBtn : undefined} className={a.walk || a.profile ? "btn btn-primary" : "btn"} onClick={() => pick(a)}>
               {a.label}
             </button>
           ))}

@@ -149,8 +149,12 @@ function Shell({ floor, wall, base, children }: { floor: string; wall: string; b
 const ringMat = new MeshBasicMaterial({ color: "#ffd84a", transparent: true, opacity: 0.9, depthWrite: false })
 const beamMatR = new MeshBasicMaterial({ color: "#ffe27a", transparent: true, opacity: 0.18, blending: AdditiveBlending, depthWrite: false })
 const beamGeoR = new ConeGeometry(0.85, 3.2, 14, 1, true)
+// stations the visitor already opened turn green and dim their beam
+const ringSeen = new MeshBasicMaterial({ color: "#4ade80", transparent: true, opacity: 0.75, depthWrite: false })
+const beamSeen = new MeshBasicMaterial({ color: "#86efac", transparent: true, opacity: 0.07, blending: AdditiveBlending, depthWrite: false })
 
-function Stations({ list }: { list: Array<{ x: number; z: number }> }) {
+function Stations({ list }: { list: Array<{ id: string; x: number; z: number }> }) {
+  const seen = useGame((s) => s.seen)
   const g = useRef<Group>(null)
   useFrame((s) => {
     const grp = g.current
@@ -167,10 +171,10 @@ function Stations({ list }: { list: Array<{ x: number; z: number }> }) {
     <group ref={g}>
       {list.map((st, i) => (
         <group key={i} position={[st.x, 0.05, st.z]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} material={ringMat}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} material={seen[st.id] ? ringSeen : ringMat}>
             <ringGeometry args={[0.7, 0.95, 28]} />
           </mesh>
-          <mesh position={[0, 1.6, 0]} geometry={beamGeoR} material={beamMatR} />
+          <mesh position={[0, 1.6, 0]} geometry={beamGeoR} material={seen[st.id] ? beamSeen : beamMatR} />
         </group>
       ))}
     </group>
@@ -231,7 +235,7 @@ function RoomPlayer({ room }: { room: RoomId }) {
     const dt = Math.min(rawDt, 0.05)
     const cam = state.camera as PerspectiveCamera
     const gs = getState()
-    input.frozen = gs.panel !== null || gs.cover
+    input.frozen = gs.panel !== null || gs.profile || gs.cover
     const it = readIntent(0, rp.x, rp.z)
     const maxSpeed = it.run ? 6.2 : 3.8
     const k = 1 - Math.exp(-dt * 11)

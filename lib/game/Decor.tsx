@@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo, useRef } from "react"
 import { Color, InstancedMesh, Object3D, type BufferGeometry, type Material } from "three"
 import { getDecor, type Placement } from "./world"
 import { mat, unitCone, unitCyl, unitIco } from "./character"
+import { swayMat } from "./Extras"
 
 const dummy = new Object3D()
 const col = new Color()
@@ -63,6 +64,9 @@ export function Decor() {
   const decor = useMemo(() => getDecor(), [])
   const white = mat("#ffffff")
   const trunkMat = mat("#7a5230")
+  const crownMat = swayMat("crown", 0.02)
+  const bushMat = swayMat("bush", 0.03)
+  const grassMat = swayMat("grass", 0.8)
 
   const oakTrunk = useFill(decor.oaks, (p, d) => {
     d.position.set(p.x, p.y - 0.1, p.z)
@@ -138,17 +142,17 @@ export function Decor() {
   return (
     <group>
       <Inst geometry={unitCyl(6)} material={trunkMat} count={decor.oaks.length} fill={oakTrunk} cast />
-      <Inst geometry={unitIco(1)} material={white} count={decor.oaks.length} fill={oakA} cast />
-      <Inst geometry={unitIco(1)} material={white} count={decor.oaks.length} fill={oakB} cast />
+      <Inst geometry={unitIco(1)} material={crownMat} count={decor.oaks.length} fill={oakA} cast />
+      <Inst geometry={unitIco(1)} material={crownMat} count={decor.oaks.length} fill={oakB} cast />
       <Inst geometry={unitCyl(6)} material={trunkMat} count={decor.pines.length} fill={pineTrunk} cast />
       <Inst geometry={unitCone(7)} material={white} count={decor.pines.length} fill={pine1} cast />
       <Inst geometry={unitCone(7)} material={white} count={decor.pines.length} fill={pine2} cast />
       <Inst geometry={unitCone(7)} material={white} count={decor.pines.length} fill={pine3} cast />
-      <Inst geometry={unitIco(0)} material={white} count={decor.bushes.length} fill={bush} cast />
+      <Inst geometry={unitIco(0)} material={bushMat} count={decor.bushes.length} fill={bush} cast />
       <Inst geometry={unitIco(0)} material={white} count={decor.rocks.length} fill={rock} cast receive />
       <Inst geometry={unitIco(0)} material={white} count={decor.flowers.length} fill={flower} />
       <Inst geometry={unitCyl(3)} material={white} count={decor.flowers.length} fill={stem} />
-      <Inst geometry={unitCone(4)} material={white} count={decor.grass.length} fill={grass} />
+      <Inst geometry={unitCone(4)} material={grassMat} count={decor.grass.length} fill={grass} />
     </group>
   )
 }

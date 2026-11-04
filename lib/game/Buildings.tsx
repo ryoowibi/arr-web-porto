@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react"
 import { useFrame } from "@react-three/fiber"
 import { CanvasTexture, Color, ConeGeometry, ExtrudeGeometry, Group, Mesh, MeshLambertMaterial, SRGBColorSpace, Shape, Sprite, SpriteMaterial } from "three"
 import { env, doors } from "./env"
-import { BUILDINGS, GEAR, STATUE, VAN, groundY, type BuildingDef } from "./world"
+import { BUILDINGS, GEAR, MAILBOX_LOCAL, STATUE, VAN, groundY, type BuildingDef } from "./world"
+import { useGame } from "./store"
 import { geo, mat, unitBox, unitCone, unitCyl, unitIco } from "./character"
 
 type V3 = [number, number, number]
@@ -54,12 +55,27 @@ export const glassMat = new MeshLambertMaterial({ color: "#bfe0f2", emissive: ne
 const glassDay = new Color("#bfe0f2")
 const glassNight = new Color("#ffe3a1")
 
+// wall lanterns beside every door
+const lanternMat = new MeshLambertMaterial({ color: "#fff1c2", emissive: new Color("#ffb347"), emissiveIntensity: 0, flatShading: true })
+
 export function GlowDriver() {
   useFrame(() => {
     glassMat.emissiveIntensity = env.night * 1.25
     glassMat.color.copy(glassDay).lerp(glassNight, env.night)
+    lanternMat.emissiveIntensity = 0.15 + env.night * 1.8
   })
   return null
+}
+
+function Lantern({ x, y }: { x: number; y: number }) {
+  return (
+    <group position={[x, y, 0.12]}>
+      <B p={[0, 0.32, 0.12]} s={[0.08, 0.08, 0.3]} c="#2b2b33" cast={false} />
+      <B p={[0, 0, 0.26]} s={[0.3, 0.42, 0.3]} c="#2b2b33" cast={false} />
+      <B p={[0, 0, 0.26]} s={[0.24, 0.34, 0.34]} m={lanternMat} cast={false} />
+      <B p={[0, 0.25, 0.26]} s={[0.36, 0.08, 0.36]} c="#2b2b33" cast={false} />
+    </group>
+  )
 }
 
 function Win({ p, w = 1.5, h = 1.3, flowers = false, frame = "#ffffff", ry = 0 }: { p: V3; w?: number; h?: number; flowers?: boolean; frame?: string; ry?: number }) {
@@ -90,6 +106,8 @@ function Door({ id, w = 1.6, h = 2.6, c = "#7a4a2a", z }: { id: string; w?: numb
   })
   return (
     <group position={[0, 0, z]}>
+      <Lantern x={-w / 2 - 0.5} y={h * 0.72} />
+      <Lantern x={w / 2 + 0.5} y={h * 0.72} />
       <B p={[0, h / 2, 0.02]} s={[w + 0.3, h + 0.2, 0.12]} c="#f4f1ea" />
       <B p={[0, h / 2 - 0.05, 0.04]} s={[w, h - 0.1, 0.1]} c="#2b1d14" cast={false} />
       <group ref={leaf} position={[-w / 2, 0, 0.1]}>
@@ -138,8 +156,9 @@ function makeLabel(text: string, sub: string, accent: string) {
   return t
 }
 
-function Label({ text, sub, accent, y }: { text: string; sub: string; accent: string; y: number }) {
-  const tex = useMemo(() => makeLabel(text, sub, accent), [text, sub, accent])
+function Label({ id, text, sub, accent, y }: { id: string; text: string; sub: string; accent: string; y: number }) {
+  const visited = useGame((s) => !!s.visited[id])
+  const tex = useMemo(() => makeLabel(text, visited ? `✓ ${sub} · visited` : sub, visited ? "#4ade80" : accent), [text, sub, accent, visited])
   const m = useMemo(() => new SpriteMaterial({ map: tex, transparent: true, depthWrite: false }), [tex])
   useEffect(
     () => () => {
@@ -208,7 +227,8 @@ function MyHouse({ b }: { b: BuildingDef }) {
       {/* chimney */}
       <B p={[3.8, 7.2, -1.6]} s={[1, 3, 1]} c="#a14d3a" />
       <B p={[3.8, 8.8, -1.6]} s={[1.3, 0.25, 1.3]} c="#6b3a2a" />
-      <Label text="My House" sub="About" accent="#fbbf24" y={11.2} />
+      <Mailbox />
+      <Label id="about" text="My House" sub="About" accent="#fbbf24" y={11.2} />
     </Frame>
   )
 }
@@ -258,7 +278,7 @@ function Gallery({ b }: { b: BuildingDef }) {
       <group position={[2.1, 4.6, hz + 0.12]}>
         <mesh ref={flagB} geometry={unitBox()} material={mat("#ffd166")} scale={[0.9, 1.8, 0.05]} position={[0, -0.9, 0]} castShadow />
       </group>
-      <Label text="Project Gallery" sub="Projects" accent="#818cf8" y={10.2} />
+      <Label id="projects" text="Project Gallery" sub="Projects" accent="#818cf8" y={10.2} />
     </Frame>
   )
 }
@@ -313,7 +333,7 @@ function Workshop({ b }: { b: BuildingDef }) {
         <Cy key={i} p={[x, 0.55, z]} s={[0.55, 1.1, 0.55]} c={i === 2 ? "#3b82a0" : "#8a5a32"} seg={8} />
       ))}
       <B p={[5.2, 0.35, hz + 2.4]} s={[1.6, 0.7, 0.9]} c="#b08a58" />
-      <Label text="Workshop" sub="Skills" accent="#34d399" y={11.4} />
+      <Label id="skills" text="Workshop" sub="Skills" accent="#34d399" y={11.4} />
     </Frame>
   )
 }
@@ -356,8 +376,22 @@ function PostOffice({ b }: { b: BuildingDef }) {
         <Tri p={[0, 0.6, 0.17]} s={[3.6, -1.2, 0.08]} c="#e5e7eb" r={[0, 0, Math.PI]} />
         <Sp p={[0, 0.15, 0.24]} s={[0.28, 0.28, 0.1]} c="#d64545" d={0} />
       </group>
-      <Label text="Post Office" sub="Contact" accent="#fb7185" y={13.4} />
+      <Label id="contact" text="Post Office" sub="Contact" accent="#fb7185" y={13.4} />
     </Frame>
+  )
+}
+
+// ---------- mailbox for My House ----------
+function Mailbox() {
+  return (
+    <group position={[MAILBOX_LOCAL.x, 0, MAILBOX_LOCAL.z]}>
+      <Cy p={[0, 0.6, 0]} s={[0.07, 1.2, 0.07]} c="#6b4a2c" seg={5} />
+      <B p={[0, 1.32, 0]} s={[0.42, 0.4, 0.7]} c="#d64545" />
+      <Cy p={[0, 1.52, 0]} s={[0.21, 0.7, 0.21]} c="#d64545" seg={10} r={[Math.PI / 2, 0, 0]} />
+      <B p={[0.24, 1.5, 0.1]} s={[0.04, 0.4, 0.06]} c="#fde047" />
+      <B p={[0.24, 1.66, 0.2]} s={[0.04, 0.14, 0.22]} c="#fde047" />
+      <B p={[0, 1.34, 0.36]} s={[0.3, 0.12, 0.02]} c="#ffffff" cast={false} />
+    </group>
   )
 }
 

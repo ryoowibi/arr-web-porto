@@ -2,12 +2,13 @@
 
 import { useEffect } from "react"
 import * as store from "@/lib/game/store"
-import { setState, useGame } from "@/lib/game/store"
+import { loadProgress, setState, useGame } from "@/lib/game/store"
 import { initAudio, loadMuted, setNight, setRain, setScene } from "@/lib/game/audio"
 import GameCanvas from "./GameCanvas"
 import { Cover, Fallback, Hud, SelectUI, TouchControls } from "./Ui"
 import { PanelHost } from "./Panels"
 import { Guide } from "./Guide"
+import { ProfileCard } from "./Profile"
 
 function hasWebGL() {
   try {
@@ -26,6 +27,7 @@ export default function Game() {
 
   useEffect(() => {
     setState({ webgl: hasWebGL(), muted: loadMuted() })
+    loadProgress()
     if (process.env.NODE_ENV !== "production") Object.assign(window, { __game: store })
     // audio may only start on a user gesture
     const start = () => initAudio()
@@ -68,6 +70,7 @@ export default function Game() {
         <Fallback />
       )}
       <PanelHost />
+      <ProfileCard />
       <Cover />
     </div>
   )

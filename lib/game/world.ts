@@ -1,5 +1,7 @@
 // Pure world data and simple physics. No three.js imports, so it can be tested in plain node.
 
+import { FACTS } from "../content"
+
 export const SEA = -0.5
 
 export function mulberry32(seed: number) {
@@ -155,8 +157,36 @@ circles.push({ x: SIGN.x, z: SIGN.z, r: 0.3 })
 export const GEAR = { x: -24.5, z: 8 }
 circles.push({ x: GEAR.x, z: GEAR.z, r: 0.9 })
 
+// profile billboard on the plaza, angled toward the spawn point
+export const BOARD = { x: -3.6, z: 5.6, yaw: Math.atan2(0 - -3.6, 9 - 5.6) }
+{
+  const c = Math.cos(BOARD.yaw)
+  const s = Math.sin(BOARD.yaw)
+  for (const k of [-1.15, 0, 1.15]) circles.push({ x: BOARD.x + k * c, z: BOARD.z - k * s, r: 0.45 })
+}
+
+// benches around the plaza, facing the fountain
+export const BENCHES: Array<{ x: number; z: number; yaw: number }> = [-20, 200, -62, -118].map((deg) => {
+  const a = (deg * Math.PI) / 180
+  const x = Math.cos(a) * 9.2
+  const z = Math.sin(a) * 9.2
+  return { x, z, yaw: Math.atan2(-x, -z) }
+})
+for (const b of BENCHES) {
+  const c = Math.cos(b.yaw)
+  const s = Math.sin(b.yaw)
+  for (const k of [-0.6, 0.6]) circles.push({ x: b.x + k * c, z: b.z - k * s, r: 0.42 })
+}
+
 export type Box = { x: number; z: number; hx: number; hz: number; cos: number; sin: number }
 export const boxes: Box[] = BUILDINGS.map((b) => ({ x: b.x, z: b.z, hx: b.hx, hz: b.hz, cos: b.cos, sin: b.sin }))
+
+// mailbox beside the porch of My House, in building-local coordinates (see Buildings.tsx)
+export const MAILBOX_LOCAL = { x: -3.9, z: 8.4 }
+{
+  const tmp = localToWorld(buildingById("about"), MAILBOX_LOCAL.x, MAILBOX_LOCAL.z, { x: 0, z: 0 })
+  circles.push({ x: tmp.x, z: tmp.z, r: 0.35 })
+}
 
 // Water tower legs and extras are small enough to be ignored.
 
@@ -271,6 +301,7 @@ export function isBlockedForDecor(x: number, z: number) {
   if (Math.hypot(x - GEAR.x, z - GEAR.z) < 3) return true
   if (Math.hypot(x - PROPS.windmill.x, z - PROPS.windmill.z) < 6) return true
   if (Math.hypot(x - PROPS.lighthouse.x, z - PROPS.lighthouse.z) < 6) return true
+  for (const f of FACTS) if (Math.hypot(x - f.x, z - f.z) < 3) return true
   return false
 }
 

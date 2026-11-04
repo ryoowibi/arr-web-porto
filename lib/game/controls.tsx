@@ -75,7 +75,7 @@ export function InputController() {
     let moved = false
     let pinch = 0
 
-    const blocked = () => !!getState().panel || getState().cover
+    const blocked = () => !!getState().panel || getState().profile || getState().cover
     const typing = (t: EventTarget | null) => {
       const n = (t as HTMLElement | null)?.tagName
       return n === "INPUT" || n === "TEXTAREA" || n === "SELECT"
@@ -84,7 +84,7 @@ export function InputController() {
     const keydown = (e: KeyboardEvent) => {
       if (typing(e.target)) return
       const key = e.key.toLowerCase()
-      if (getState().panel) return
+      if (getState().panel || getState().profile) return
       if (key === " " || key.startsWith("arrow")) e.preventDefault()
       if (!e.repeat) {
         if (key === " ") input.jumpQueued = true
