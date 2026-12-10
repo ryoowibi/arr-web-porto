@@ -1,7 +1,6 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import dynamic from "next/dynamic"
 import {
   ArrowDown,
   ArrowRight,
@@ -16,7 +15,8 @@ import {
   X,
 } from "lucide-react"
 import {
-  ABOUT_STATEMENT,
+  ABOUT_HEADLINE,
+  ABOUT_SUMMARY_POINTS,
   CERTIFICATES,
   CONTACT,
   CORE_STACK_GROUPS,
@@ -31,63 +31,42 @@ import {
   WHAT_I_DO,
   type ProjectCategory,
 } from "@/lib/content"
-import type { CharacterCue } from "./HeroCanvas3D"
+import HeroCoolStage, { type CharacterCue } from "./HeroCoolStage"
 import DevicePreview from "./DevicePreview"
 import DetailDrawer, { type DrawerPayload } from "./DetailDrawer"
 import SmoothScrollEngine from "./SmoothScrollEngine"
 
-const HeroCanvas3D = dynamic(() => import("./HeroCanvas3D"), {
-  ssr: false,
-  loading: () => (
-    <div className="hero-canvas-stage" id="hero-canvas-stage">
-      <div className="hero-poster">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/models/character-3d-hero-transparent.webp"
-          alt="Full-body 3D Soft Clay character of Dedeo"
-        />
-      </div>
-    </div>
-  ),
-})
-
 type SectionId = "summary" | "experience" | "projects" | "about" | "contact"
-type AboutTabKey = "craft" | "background" | "stack"
+type AboutTabKey = "craft" | "certs"
 type IntentKey = "hire" | "build" | "hi"
 type CharacterMood = "cool" | "relaxed" | "typing"
 
 const CHARACTER_VARIANTS: Record<
   CharacterMood,
-  { label: string; src: string; alt: string; caption: string }
+  { label: string; src: string; alt: string }
 > = {
   cool: {
     label: "Cool",
     src: "/models/character-cool.webp",
     alt: "Cool confident 3D Soft Clay character of Dedeo adjusting his glasses",
-    caption: "Focused on clean architecture & fast shipping",
   },
   relaxed: {
     label: "Santai",
     src: "/models/character-relaxed.webp",
     alt: "Relaxed 3D Soft Clay character of Dedeo sitting casually with a coffee mug",
-    caption: "Coffee break between Mobile & Backend sprints",
   },
   typing: {
     label: "Typing",
     src: "/models/character-typing.webp",
     alt: "3D Soft Clay character of Dedeo actively typing on a laptop",
-    caption: "Coding & replying live at the keyboard",
   },
 }
 
-const CHARACTER_MOODS: CharacterMood[] = ["cool", "relaxed", "typing"]
-
+// Restrained monochrome warm-neutral canvas: Warm Chalk -> Unified Warm Charcoal -> Deep Obsidian
 const COLORS = {
   daylight: [239, 236, 229],
-  espresso: [25, 22, 20],
-  slate: [20, 21, 24],
-  moss: [18, 32, 28],
-  obsidian: [15, 15, 16],
+  charcoal: [20, 19, 18],
+  obsidian: [14, 14, 13],
 } as const
 
 function mixRGB(a: readonly number[], b: readonly number[], t: number): [number, number, number] {
@@ -116,9 +95,8 @@ const INTENTS: Record<IntentKey, { label: string; subject: string; body: string 
 }
 
 const ABOUT_TABS: { key: AboutTabKey; label: string }[] = [
-  { key: "craft", label: "What I Build" },
-  { key: "background", label: "Education & Certs" },
-  { key: "stack", label: "Core Stack" },
+  { key: "craft", label: "What I Build & Stack" },
+  { key: "certs", label: `Certifications (${CERTIFICATES.length})` },
 ]
 
 const NAV_ITEMS: [Exclude<SectionId, "summary">, string][] = [
@@ -199,8 +177,6 @@ export default function PortfolioExperience() {
 
   const [aboutTab, setAboutTab] = useState<AboutTabKey>("craft")
   const [aboutSwitching, setAboutSwitching] = useState(false)
-  const [aboutPose, setAboutPose] = useState<CharacterMood>("relaxed")
-  const [aboutPoseSwitching, setAboutPoseSwitching] = useState(false)
 
   const [intent, setIntent] = useState<IntentKey>("hire")
   const [senderEmail, setSenderEmail] = useState("")
@@ -476,18 +452,14 @@ export default function PortfolioExperience() {
 
       if (!isDesktop) {
         if (y < expTop - 220) targetRgbRef.current = [...COLORS.daylight]
-        else if (y < projTop - 220) targetRgbRef.current = [...COLORS.slate]
-        else if (y < aboutTop - 220) targetRgbRef.current = [...COLORS.moss]
+        else if (y < aboutTop - 220) targetRgbRef.current = [...COLORS.charcoal]
         else targetRgbRef.current = [...COLORS.obsidian]
       } else if (y < expTop) {
         const t = (hp - 0.14) / 0.2
-        targetRgbRef.current = mixRGB(COLORS.daylight, COLORS.espresso, t)
-      } else if (y < projTop) {
-        const t = (y - expTop) / Math.max(1, projTop - expTop)
-        targetRgbRef.current = mixRGB(COLORS.slate, COLORS.moss, Math.max(0, (t - 0.55) / 0.45))
+        targetRgbRef.current = mixRGB(COLORS.daylight, COLORS.charcoal, t)
       } else if (y < aboutTop) {
         const t = (y - projTop) / Math.max(1, aboutTop - projTop)
-        targetRgbRef.current = mixRGB(COLORS.moss, COLORS.obsidian, Math.max(0, (t - 0.65) / 0.35))
+        targetRgbRef.current = mixRGB(COLORS.charcoal, COLORS.obsidian, Math.max(0, (t - 0.65) / 0.35))
       } else {
         targetRgbRef.current = [...COLORS.obsidian]
       }
@@ -617,15 +589,13 @@ export default function PortfolioExperience() {
   }
 
   const handleCharacterInteract = useCallback(
-    (kind: "tap" | "drag" | "idle-wave") => {
+    (kind: "tap" | "idle-wave") => {
       if (kind === "tap") {
         const msg = TAP_QUIPS[tapCountRef.current % TAP_QUIPS.length]
         tapCountRef.current += 1
         pulseHeroBubble(msg)
-      } else if (kind === "drag") {
-        pulseHeroBubble("Nice spin! Scroll down to explore my work.")
       } else if (kind === "idle-wave") {
-        pulseHeroBubble("Psst — drag me 360° or scroll to explore!")
+        pulseHeroBubble("Psst — click me or scroll down to explore!")
       }
     },
     [pulseHeroBubble]
@@ -729,23 +699,6 @@ export default function PortfolioExperience() {
     }, 130)
   }
 
-  const selectAboutPose = (mood: CharacterMood) => {
-    if (mood === aboutPose) {
-      triggerAboutHop()
-      return
-    }
-    if (prefersReduced) {
-      setAboutPose(mood)
-      return
-    }
-    setAboutPoseSwitching(true)
-    window.setTimeout(() => {
-      setAboutPose(mood)
-      setAboutPoseSwitching(false)
-      triggerAboutHop()
-    }, 120)
-  }
-
   const triggerAboutHop = () => {
     if (prefersReduced) return
     setAboutHopping(false)
@@ -793,7 +746,7 @@ export default function PortfolioExperience() {
     : emailBody
   const mailtoHref = `mailto:${CONTACT.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(composedBody)}`
   const aboutTabIndex = ABOUT_TABS.findIndex((t) => t.key === aboutTab)
-  const aboutVariant = CHARACTER_VARIANTS[aboutPose]
+  const aboutVariant = CHARACTER_VARIANTS.relaxed
   const contactCharMood: CharacterMood =
     isTypingActive || contactFocused || hasTypedEmail ? "typing" : "relaxed"
   const contactVariant = CHARACTER_VARIANTS[contactCharMood]
@@ -802,7 +755,7 @@ export default function PortfolioExperience() {
     activeNav === "experience" || activeNav === "projects"
       ? CHARACTER_VARIANTS.cool.src
       : activeNav === "about"
-        ? CHARACTER_VARIANTS[aboutPose].src
+        ? CHARACTER_VARIANTS.relaxed.src
         : contactVariant.src
 
   const projectCountLabel =
@@ -822,8 +775,7 @@ export default function PortfolioExperience() {
       )
     }
     if (activeNav === "about") {
-      if (aboutTab === "background") return "UKDW Informatics (GPA 3.54) + 5 certifications."
-      if (aboutTab === "stack") return "Kotlin, Flutter, Next.js, Node.js, Postgres & Docker."
+      if (aboutTab === "certs") return "UKDW Informatics (GPA 3.54) + 5 certifications."
       return "Android, Flutter, Node.js, AI & Web3 — end to end."
     }
     if (activeNav === "contact") {
@@ -833,7 +785,7 @@ export default function PortfolioExperience() {
       if (intent === "hi") return "Always happy to connect with fellow builders!"
       return "Edit the email fields & watch me type along."
     }
-    return "Scroll down to see my experience & shipped apps."
+    return "Scroll down to explore my experience & projects."
   }, [activeNav, currentExp.id, currentExp.company, currentExp.role, activeProject.id, activeProject.title, aboutTab, copied, intent, isTypingActive])
 
   const nextSectionMap: Record<Exclude<SectionId, "summary">, { href: string; label: string }> = {
@@ -963,7 +915,7 @@ export default function PortfolioExperience() {
               D.
             </div>
 
-            <HeroCanvas3D
+            <HeroCoolStage
               heroProgressRef={heroProgressRef}
               scrollVelocityRef={scrollVelocityRef}
               characterCueRef={characterCueRef}
@@ -1033,7 +985,7 @@ export default function PortfolioExperience() {
                   <div className="hero-micro-foot reveal-line d5">
                     <span>
                       <span className="dot-live" aria-hidden="true" />
-                      {QUICK.status} · {QUICK.highlights[0].value} yrs experience
+                      {QUICK.status} · {ENRICHED_PROJECTS.length} shipped projects
                     </span>
                   </div>
                 </div>
@@ -1073,7 +1025,7 @@ export default function PortfolioExperience() {
               <span id="stage-cue-text">
                 {inBeats
                   ? `0${beatIdx + 1} / 03 · Scroll to continue`
-                  : "Click or drag character · Scroll to explore"}
+                  : "Click character · Scroll to explore"}
               </span>
               <a className="skip-cue" href="#experience">
                 Skip to Experience ↓
@@ -1096,21 +1048,15 @@ export default function PortfolioExperience() {
               <div className="chapter-head draw-rule" data-reveal>
                 <div>
                   <h2 className="chapter-title" id="exp-heading">
-                    Work experience
+                    Experience
                   </h2>
                   <p className="chapter-italic">
                     Select a role to inspect deliverables, architecture choices, and outcomes.
                   </p>
                 </div>
-                <div className="exp-head-right">
-                  <div className="exp-cool-badge" aria-hidden="true">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={CHARACTER_VARIANTS.cool.src} alt="" />
-                  </div>
-                  <span className="section-counter" aria-live="polite">
-                    {currentExp.num} / {String(EXPERIENCES.length).padStart(2, "0")}
-                  </span>
-                </div>
+                <span className="section-counter" aria-live="polite">
+                  {currentExp.num} / {String(EXPERIENCES.length).padStart(2, "0")}
+                </span>
               </div>
 
             <div className="exp-layout" data-reveal data-delay="1">
@@ -1181,7 +1127,7 @@ export default function PortfolioExperience() {
         </section>
 
         {/* =================================================================
-            03. SELECTED PROJECTS — CURATED 5 + PROGRESSIVE DISCLOSURE TO ALL 11
+            03. PROJECT GALLERY — CURATED 5 + PROGRESSIVE DISCLOSURE TO ALL 11
         ================================================================= */}
         <section
           className="work-section"
@@ -1194,7 +1140,7 @@ export default function PortfolioExperience() {
             <div className="work-top-row draw-rule" data-reveal>
               <div>
                 <h2 className="chapter-title" id="work-heading">
-                  Selected projects
+                  Project gallery
                 </h2>
                 <p className="work-kicker">{projectCountLabel}</p>
               </div>
@@ -1335,7 +1281,7 @@ export default function PortfolioExperience() {
         </section>
 
         {/* =================================================================
-            04. ABOUT — MULTI-POSE SOFT CLAY PORTRAIT + FRESH DETAILS
+            04. ABOUT — CLEAR DESCRIPTION + ALWAYS-VISIBLE UKDW GPA + 2 TABS
         ================================================================= */}
         <section
           className="about-section"
@@ -1350,47 +1296,51 @@ export default function PortfolioExperience() {
                   <div className="about-portrait" ref={aboutPortraitRef}>
                     <button
                       type="button"
-                      className={`about-portrait-trigger ${aboutHopping ? "is-hopping" : ""} ${aboutPoseSwitching ? "is-switching" : ""}`}
+                      className={`about-portrait-trigger ${aboutHopping ? "is-hopping" : ""}`}
                       onClick={triggerAboutHop}
-                      aria-label={`Playful bounce animation on Dedeo ${aboutVariant.label} portrait`}
+                      aria-label="Playful bounce animation on Dedeo relaxed portrait"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={aboutVariant.src}
                         alt={aboutVariant.alt}
-                        data-character-pose={aboutPose}
+                        data-character-pose="relaxed"
                       />
                     </button>
                   </div>
-
-                  <div className="pose-switcher" role="tablist" aria-label="Character mood">
-                    {CHARACTER_MOODS.map((mood) => (
-                      <button
-                        key={mood}
-                        type="button"
-                        role="tab"
-                        aria-selected={aboutPose === mood}
-                        data-pose={mood}
-                        className={`pose-pill ${aboutPose === mood ? "is-active" : ""}`}
-                        onClick={() => selectAboutPose(mood)}
-                      >
-                        {CHARACTER_VARIANTS[mood].label}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="pose-caption" id="about-pose-caption">
-                    {aboutVariant.caption}
-                  </p>
                 </div>
 
               <div data-reveal data-delay="1">
                 <span className="section-eyebrow">About</span>
                 <h2 className="about-statement" id="about-heading">
-                  {ABOUT_STATEMENT}
+                  {ABOUT_HEADLINE}
                 </h2>
+                <ul className="about-scan-list" aria-label="Engineering focus summary">
+                  {ABOUT_SUMMARY_POINTS.map((point) => (
+                    <li key={point.label} className="about-scan-row">
+                      <span className="about-scan-label">{point.label}</span>
+                      <span className="about-scan-detail">{point.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Always-visible University & GPA credential bar (no extra click required) */}
+                <div className="about-edu-card" id="about-education">
+                  <div className="about-edu-main">
+                    <span className="about-edu-kicker">Education</span>
+                    <strong className="about-edu-school">{EDUCATION.school}</strong>
+                    <span className="about-edu-meta">
+                      {EDUCATION.degree} · {EDUCATION.period}
+                    </span>
+                  </div>
+                  <div className="about-gpa-badge" aria-label={`University ${EDUCATION.gpa}`}>
+                    <span className="about-gpa-label">University</span>
+                    <strong className="about-gpa-val">{EDUCATION.gpa}</strong>
+                  </div>
+                </div>
 
                 <div className="about-card">
-                  <div className="tab-pill-row" role="tablist" aria-label="About Dedeo">
+                  <div className="tab-pill-row" role="tablist" aria-label="About details">
                     <div
                       className="tab-pill-slider"
                       style={{ transform: `translateX(${aboutTabIndex * 100}%)` }}
@@ -1416,46 +1366,34 @@ export default function PortfolioExperience() {
                     id="about-tab-body"
                     aria-live="polite"
                   >
-                    {aboutTab === "craft" &&
-                      WHAT_I_DO.map((item) => (
-                        <div key={item.title} className="about-kv-row">
-                          <span className="about-kv-key">{item.title}</span>
-                          <p className="about-kv-val">{item.text}</p>
-                        </div>
-                      ))}
-
-                    {aboutTab === "background" && (
+                    {aboutTab === "craft" && (
                       <>
+                        {WHAT_I_DO.map((item) => (
+                          <div key={item.title} className="about-kv-row">
+                            <span className="about-kv-key">{item.title}</span>
+                            <p className="about-kv-val">{item.text}</p>
+                          </div>
+                        ))}
                         <div className="about-kv-row">
-                          <span className="about-kv-key">Degree</span>
-                          <p className="about-kv-val">
-                            {EDUCATION.degree} — {EDUCATION.school}
-                            <span className="about-kv-note">
-                              {EDUCATION.period} · {EDUCATION.gpa}
-                            </span>
-                          </p>
-                        </div>
-                        <div className="about-kv-row">
-                          <span className="about-kv-key">Certificates</span>
-                          <ul className="cert-list">
-                            {CERTIFICATES.map((cert) => (
-                              <li key={cert.name}>
-                                <strong>{cert.name}</strong>
-                                <span> — {cert.issuer}</span>
-                              </li>
-                            ))}
-                          </ul>
+                          <span className="about-kv-key">{CORE_STACK_GROUPS[2].title}</span>
+                          <p className="about-kv-val">{CORE_STACK_GROUPS[2].items.join(" · ")}</p>
                         </div>
                       </>
                     )}
 
-                    {aboutTab === "stack" &&
-                      CORE_STACK_GROUPS.map((group) => (
-                        <div key={group.id} className="about-kv-row">
-                          <span className="about-kv-key">{group.title}</span>
-                          <p className="about-kv-val">{group.items.join(" · ")}</p>
-                        </div>
-                      ))}
+                    {aboutTab === "certs" && (
+                      <div className="about-kv-row">
+                        <span className="about-kv-key">Verified</span>
+                        <ul className="cert-list">
+                          {CERTIFICATES.map((cert) => (
+                            <li key={cert.name}>
+                              <strong>{cert.name}</strong>
+                              <span> — {cert.issuer}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

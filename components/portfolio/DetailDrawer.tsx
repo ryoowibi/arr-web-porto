@@ -171,11 +171,7 @@ export default function DetailDrawer({ payload, triggerRef, onClose }: DetailDra
 
           {payload?.kind === "project" && (
             <>
-              <div
-                className="drawer-accent-bar"
-                style={{ background: payload.project.color }}
-                aria-hidden="true"
-              />
+              <div className="drawer-accent-bar" aria-hidden="true" />
               <div className="drawer-card">
                 <h4>Overview</h4>
                 <p>{payload.project.description}</p>

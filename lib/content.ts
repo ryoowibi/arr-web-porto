@@ -291,6 +291,29 @@ export const HERO_SUMMARY_COPY =
 export const ABOUT_STATEMENT =
   "Full-stack mobile engineer with 2+ years of production experience shipping Android (Kotlin, XML, Jetpack Compose) and Flutter apps, Node.js/PostgreSQL APIs, LLM features, and EVM/Web3 smart-contract integrations (Solidity, Foundry, Ethers.js, IPFS, x402). Focused on Clean Architecture, MVVM, MVI, legacy refactoring, and containerized Agile delivery."
 
+export const ABOUT_HEADLINE =
+  "Full-stack mobile & backend engineer focused on clear, shippable apps."
+
+export const ABOUT_DESCRIPTION = [
+  "2+ years of production experience shipping native Android (Kotlin, XML, Jetpack Compose) and Flutter apps alongside Node.js/PostgreSQL APIs, practical LLM features, and EVM/Web3 integrations (Solidity, Foundry, Ethers.js, IPFS, x402).",
+  "Grounded in Clean Architecture, MVVM, MVI, legacy refactoring, and containerized Agile delivery — turning complex requirements into fast, intuitive products.",
+]
+
+export const ABOUT_SUMMARY_POINTS: { label: string; detail: string }[] = [
+  {
+    label: "Mobile & APIs",
+    detail: "2+ years shipping Android (Kotlin, XML, Jetpack Compose), Flutter apps, and Node.js / PostgreSQL APIs.",
+  },
+  {
+    label: "AI & Web3",
+    detail: "Practical LLM features and EVM smart-contract integrations (Solidity, Foundry, Ethers.js, IPFS, x402).",
+  },
+  {
+    label: "Engineering",
+    detail: "Clean Architecture, MVVM, MVI, legacy refactoring, and containerized Agile delivery.",
+  },
+]
+
 export type HeroPillar = {
   num: string
   heading: string
@@ -818,7 +841,7 @@ export const CORE_STACK_GROUPS: SkillGroup[] = [
 ]
 
 export const EDUCATION = {
-  degree: "Bachelor of Informatics (S.Kom / Technology Information)",
+  degree: "Bachelor of Informatics (S.Kom)",
   school: "Universitas Kristen Duta Wacana",
   period: "2021 — 06/2025",
   gpa: "GPA 3.54",

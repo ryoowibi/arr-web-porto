@@ -17,21 +17,17 @@ export default function DevicePreview({ project, switching }: DevicePreviewProps
         <h3 className="work-stage-title" id="work-stage-title">
           {project.title}
         </h3>
-        <span className="work-stage-badge" style={{ borderColor: `${project.color}66` }}>
-          <span
-            className="work-stage-dot"
-            style={{ backgroundColor: project.color }}
-            aria-hidden="true"
-          />
+        <span className="work-stage-badge">
+          <span className="work-stage-dot" aria-hidden="true" />
           {project.badge}
         </span>
       </div>
 
       {media.kind === "desktop-screenshot" && (
         <figure className="stage-figure">
-          <div className="browser-frame" style={{ borderColor: `${project.color}48` }}>
+          <div className="browser-frame">
             <div className="browser-chrome" aria-hidden="true">
-              <span className="chrome-dot" style={{ backgroundColor: project.color }} />
+              <span className="chrome-dot is-accent" />
               <span className="chrome-dot" />
               <span className="chrome-dot" />
               <span className="browser-url">
@@ -50,13 +46,13 @@ export default function DevicePreview({ project, switching }: DevicePreviewProps
       {media.kind === "mobile-screenshots" && (
         <figure className="stage-figure">
           <div className="mobile-showcase-stage wipe-frame">
-            <div className="phone-real-frame is-primary" style={{ borderColor: `${project.color}66` }}>
+            <div className="phone-real-frame is-primary">
               <div className="phone-real-screen">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={media.primarySrc} alt={media.primaryAlt} loading="eager" />
               </div>
             </div>
-            <div className="phone-real-frame is-secondary" style={{ borderColor: `${project.color}40` }}>
+            <div className="phone-real-frame is-secondary">
               <div className="phone-real-screen">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={media.secondarySrc} alt={media.secondaryAlt} loading="eager" />
@@ -69,7 +65,7 @@ export default function DevicePreview({ project, switching }: DevicePreviewProps
 
       {media.kind === "architecture" && (
         <figure className="stage-figure">
-          <div className="arch-blueprint" style={{ borderColor: `${project.color}44` }}>
+          <div className="arch-blueprint">
             <div className="arch-head">
               <span className="arch-kicker">{media.label}</span>
               <p className="arch-headline">{media.headline}</p>
@@ -79,9 +75,7 @@ export default function DevicePreview({ project, switching }: DevicePreviewProps
               {media.steps.map((step, index) => (
                 <li key={step.stage} className="arch-node">
                   <div className="arch-node-top">
-                    <span className="arch-stage" style={{ color: project.color }}>
-                      {step.stage}
-                    </span>
+                    <span className="arch-stage">{step.stage}</span>
                     {index < media.steps.length - 1 && (
                       <ArrowRight size={14} className="arch-arrow" aria-hidden="true" />
                     )}
