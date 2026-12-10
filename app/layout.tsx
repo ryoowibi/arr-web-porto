@@ -1,28 +1,35 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Fredoka, Inter } from "next/font/google"
 import "./globals.css"
 
-const display = Fredoka({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600", "700"] })
-const body = Inter({ subsets: ["latin"], variable: "--font-body" })
-
 export const metadata: Metadata = {
-  title: "Dedeo's World — Yoannes De Deo Haryo Wibisono",
-  description: "An interactive 3D portfolio island: explore the houses to meet Yoannes De Deo Haryo Wibisono, a Mobile and Backend Developer.",
+  title: "Yoannes De Deo Haryo Wibisono — Mobile & Backend Developer",
+  description:
+    "Interactive 3D portfolio of Yoannes De Deo Haryo Wibisono (Dedeo) — Mobile & Backend Developer building native Android (Kotlin & Jetpack Compose), Flutter, Node.js APIs, AI, and Web3 products.",
   icons: { icon: "/profile.png" },
 }
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#0b1020",
+  themeColor: "#EFECE5",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
+        <link
+          href="https://api.fontshare.com/v2/css?f[]=zodiak@2&display=swap"
+          rel="stylesheet"
+        />
+        <link
+          href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@1&f[]=satoshi@1&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body>{children}</body>
     </html>
   )

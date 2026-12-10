@@ -278,3 +278,557 @@ export const GUIDE: Record<string, GuideNode> = {
     actions: [{ label: "Got it", walk: undefined }],
   },
 }
+
+// ============================================================================
+// EDITORIAL V3 PORTFOLIO DATA (100% grounded in existing content + CV PDFs)
+// ============================================================================
+
+export const PRIMARY_CV = CVS[2] // Mobile & Backend Developer CV (primary role match)
+
+export const HERO_SUMMARY_COPY =
+  "For me, building apps is about clarity, speed, and reliability. I focus on mobile-first design, scalable backends, and practical AI & Web3 integrations. My goal is to deliver products that are not only functional but also intuitive and efficient for users. For me, now is easy to build some apps, but not of all apps are easy to use. I want to make apps that are easy to use, and I want to make apps that have a value."
+
+export const ABOUT_STATEMENT =
+  "Full-stack mobile engineer with 2+ years of production experience shipping Android (Kotlin, XML, Jetpack Compose) and Flutter apps, Node.js/PostgreSQL APIs, LLM features, and EVM/Web3 smart-contract integrations (Solidity, Foundry, Ethers.js, IPFS, x402). Focused on Clean Architecture, MVVM, MVI, legacy refactoring, and containerized Agile delivery."
+
+export type HeroPillar = {
+  num: string
+  heading: string
+  sub: string
+}
+
+export const HERO_PILLARS: HeroPillar[] = [
+  {
+    num: "01",
+    heading: "Mobile-first craft.",
+    sub: "Native Android with Kotlin & Jetpack Compose, plus cross-platform Flutter and React Native built for speed and clarity.",
+  },
+  {
+    num: "02",
+    heading: "Scalable backends.",
+    sub: "RESTful APIs in Node.js, Express, PostgreSQL, and Docker engineered for reliability, clean data flow, and fast Agile delivery.",
+  },
+  {
+    num: "03",
+    heading: "AI & Web3 ready.",
+    sub: "Integrating LLMs, ML Kit face verification, Ethers.js, and IPFS into practical apps people can use immediately.",
+  },
+]
+
+export type ExperienceItem = {
+  id: string
+  num: string
+  period: string
+  mode: string
+  role: string
+  company: string
+  subtitle: string
+  bullets: string[]
+  tags: string[]
+}
+
+export const EXPERIENCES: ExperienceItem[] = [
+  {
+    id: "mayora",
+    num: "01",
+    period: "07/2025 — 08/2025",
+    mode: "Freelance",
+    role: "Mobile Full-stack Application Developer",
+    company: "Mayora Indah TBK",
+    subtitle: "Mayora Indah TBK · Reward exchange Android application",
+    bullets: [
+      "Designed and implemented a reward exchange app UI using Jetpack Compose guided by simplicity, feedback, and affordance principles.",
+      "Built transaction receipts, CSV export for all transactions, transaction search, and user account management flows.",
+    ],
+    tags: ["Kotlin", "Jetpack Compose", "CSV Export", "Transaction Search"],
+  },
+  {
+    id: "morket",
+    num: "02",
+    period: "06/2025",
+    mode: "Product MVP",
+    role: "Mobile Full-stack Application Developer",
+    company: "Morket-AI",
+    subtitle: "Morket-AI · AI-powered supermarket shopping assistant",
+    bullets: [
+      "Built the cross-platform Flutter mobile MVP and RESTful backend API (Node.js & Express.js) deployed on Vercel with Neon PostgreSQL.",
+      "Integrated the Together AI API for real-time interactive shopping conversations and ingredient availability guidance.",
+    ],
+    tags: ["Flutter", "Node.js", "Express.js", "Neon PostgreSQL", "Together AI"],
+  },
+  {
+    id: "game-freelance",
+    num: "03",
+    period: "03/2025 — 04/2025",
+    mode: "Freelance",
+    role: "Game Developer",
+    company: "Educational Game Client",
+    subtitle: "Freelance · Interactive classroom puzzle & gamified media",
+    bullets: [
+      "Delivered an interactive educational game with videos, quizzes, crosswords, and drag-and-drop scoring two weeks ahead of schedule.",
+      "Applied simplicity, clear affordance, and gamification principles to boost classroom engagement and client satisfaction.",
+    ],
+    tags: ["Phaser JS", "Gamification", "Interactive UI", "Vercel"],
+  },
+  {
+    id: "ukdw-intern",
+    num: "04",
+    period: "01/2024 — 06/2024",
+    mode: "Internship",
+    role: "Software Developer Intern",
+    company: "Universitas Kristen Duta Wacana",
+    subtitle: "Universitas Kristen Duta Wacana · Multi-factor attendance & web systems",
+    bullets: [
+      "Developed PresentDW combining geolocation, QR code scanning, and facial verification (95% accuracy) with a Kotlin Android app and Node.js REST API (100+ daily requests, 99% uptime).",
+      "Led the team as Scrum Master to ship the MVP 30% faster than projected while supporting frontend development in Vue.js.",
+    ],
+    tags: ["Kotlin", "Node.js", "ML Kit", "Vue.js", "Scrum Master"],
+  },
+  {
+    id: "bangkit",
+    num: "05",
+    period: "07/2023 — 01/2024",
+    mode: "Cohort",
+    role: "Mobile Developer",
+    company: "Bangkit Academy",
+    subtitle: "Bangkit Academy led by Google, Tokopedia, Gojek, & Traveloka",
+    bullets: [
+      "Engineered native Android apps in Kotlin with MVVM architecture, Jetpack Compose, Room, Retrofit, geolocation, Firebase, and unit testing.",
+      "Co-built Bee Scrape, a Jetpack Compose + Node.js + Python platform for scraping and analyzing marketplace economic data for SMEs.",
+    ],
+    tags: ["Kotlin", "MVVM", "Jetpack Compose", "Room & Retrofit", "Firebase"],
+  },
+]
+
+export type ProjectCategory = "Featured" | "Mobile & AI" | "Web3 & Web" | "Backend & Tools"
+
+export type ArchitectureStep = {
+  stage: string
+  title: string
+  detail: string
+}
+
+export type ProjectMedia =
+  | {
+      kind: "desktop-screenshot"
+      src: string
+      alt: string
+      caption: string
+    }
+  | {
+      kind: "mobile-screenshots"
+      primarySrc: string
+      primaryAlt: string
+      secondarySrc: string
+      secondaryAlt: string
+      caption: string
+    }
+  | {
+      kind: "architecture"
+      label: string
+      headline: string
+      steps: ArchitectureStep[]
+      caption: string
+    }
+
+export type EnrichedProject = Project & {
+  id: string
+  featured: boolean
+  badge: string
+  category: Exclude<ProjectCategory, "Featured">
+  subtitle: string
+  liveLabel?: string
+  outcomeHighlight: string
+  roleHighlight: string
+  media: ProjectMedia
+  problem: string
+  decision: string
+  result: string
+  myPart: string
+}
+
+export const ENRICHED_PROJECTS: EnrichedProject[] = [
+  {
+    ...PROJECTS[2],
+    id: "clarylisk",
+    featured: true,
+    badge: "Next.js · Web3 · AI",
+    category: "Web3 & Web",
+    subtitle: "AI & blockchain creator monetization guard",
+    liveLabel: "Open live app",
+    outcomeHighlight:
+      "Live creator-protection platform screening gambling spam automatically via OpenAI with transparent blockchain records.",
+    roleHighlight: "Full-stack & Web3 — Next.js UI, Node/Express API, JWT auth, OpenAI moderation, Ethers.js & IPFS.",
+    media: {
+      kind: "desktop-screenshot",
+      src: "/projects/clarylisk-desktop.webp",
+      alt: "Clarylisk live Web3 donation protection platform interface on Lisk Sepolia",
+      caption: "Live product screenshot · clarylisk.netlify.app",
+    },
+    problem: "Online creators faced harmful donation messages and gambling promo spam during live monetization.",
+    decision: "Built a Next.js + Express + PostgreSQL platform combining OpenAI content moderation with Ethers.js and IPFS transparency.",
+    result: "Delivered a live ethical creator-monetization web app with automated content screening and containerized Docker deployment.",
+    myPart: "Full-stack & Web3 contributor — Next.js UI, Node/Express API, JWT auth, OpenAI filtering, and IPFS/Ethers.js flow.",
+  },
+  {
+    ...PROJECTS[6],
+    id: "bee-scrape",
+    featured: true,
+    badge: "Kotlin · Compose · Python",
+    category: "Mobile & AI",
+    subtitle: "Bangkit Capstone · Marketplace economic analytics",
+    outcomeHighlight:
+      "Shipped Bangkit Academy Android capstone visualizing scraped Tokopedia sales data and brand trends for SMEs.",
+    roleHighlight: "Mobile Developer — Jetpack Compose Android UI, Node.js API integration, and capstone delivery.",
+    media: {
+      kind: "mobile-screenshots",
+      primarySrc: "/projects/beescrape-analytics.webp",
+      primaryAlt: "Bee Scrape Android app displaying Tokopedia tablet sales analytics charts",
+      secondarySrc: "/projects/beescrape-auth.webp",
+      secondaryAlt: "Bee Scrape Android account creation screen",
+      caption: "Real Android app screenshots · Bangkit Academy Capstone",
+    },
+    problem: "SMEs lacked an accessible way to collect and interpret pricing and market signals from marketplaces and search engines.",
+    decision: "Connected a Kotlin Jetpack Compose Android client with a Node.js + Express gateway and Python scraping/analysis workers in Docker.",
+    result: "Delivered the Bangkit Academy capstone app turning raw marketplace data into clear SME growth insights.",
+    myPart: "Mobile Developer — Jetpack Compose Android UI, API integration, and cross-functional team collaboration.",
+  },
+  {
+    ...PROJECTS[1],
+    id: "presentdw",
+    featured: true,
+    badge: "Kotlin · ML Kit · Node.js",
+    category: "Mobile & AI",
+    subtitle: "Multi-factor attendance · Face + QR + Geolocation",
+    outcomeHighlight:
+      "95% facial verification accuracy on an API handling 100+ daily requests at 99% uptime; MVP shipped 30% faster.",
+    roleHighlight: "Software Developer Intern & Scrum Master — Kotlin app, ML Kit pipeline, REST API & Agile coordination.",
+    media: {
+      kind: "architecture",
+      label: "System Architecture · Android + Realtime API",
+      headline: "3-Factor Attendance Verification Pipeline",
+      steps: [
+        {
+          stage: "01 · Client",
+          title: "Kotlin Android App",
+          detail: "GPS geofence validation, QR code scan & ML Kit face antispoofing",
+        },
+        {
+          stage: "02 · Realtime",
+          title: "Node.js + Socket.io API",
+          detail: "Live check-in verification serving 100+ daily requests",
+        },
+        {
+          stage: "03 · Outcome",
+          title: "Verified Campus Reliability",
+          detail: "95% facial verification accuracy · 99% API uptime · 30% faster MVP",
+        },
+      ],
+      caption: "Architecture overview · Source code available on GitHub",
+    },
+    problem: "University and organization attendance check-ins were vulnerable to proxy sign-ins and inaccurate manual tracking.",
+    decision: "Combined GPS geolocation fencing, QR scanning, ML Kit facial recognition with antispoofing, and real-time Socket.io backend checks.",
+    result: "Achieved tamper-resistant attendance verification at 95% accuracy on an API serving 100+ daily requests at 99% uptime.",
+    myPart: "Software Developer Intern & Scrum Master — Kotlin Android app, REST API, ML Kit pipeline, and 30% faster MVP delivery.",
+  },
+  {
+    ...PROJECTS[0],
+    id: "morket-ai",
+    featured: true,
+    badge: "Flutter · Node.js · AI",
+    category: "Mobile & AI",
+    subtitle: "AI shopping assistant MVP · Flutter + Together AI",
+    liveLabel: "Watch demo post",
+    outcomeHighlight:
+      "Shipped cross-platform Flutter MVP giving supermarket shoppers real-time AI ingredient and product guidance.",
+    roleHighlight: "Mobile Full-stack Developer — Flutter client, auth flow, Express API on Vercel, Neon DB & Together AI.",
+    media: {
+      kind: "architecture",
+      label: "System Architecture · Flutter + LLM",
+      headline: "Real-Time Supermarket AI Assistant",
+      steps: [
+        {
+          stage: "01 · Mobile",
+          title: "Flutter (Dart) Client",
+          detail: "Cross-platform auth and interactive shopping assistant chat",
+        },
+        {
+          stage: "02 · API & DB",
+          title: "Express REST + Neon PostgreSQL",
+          detail: "Stateless backend API deployed on Vercel with managed Postgres",
+        },
+        {
+          stage: "03 · Intelligence",
+          title: "Together AI Integration",
+          detail: "Instant ingredient availability guidance and product recommendations",
+        },
+      ],
+      caption: "Architecture overview · Video walkthrough posted on LinkedIn",
+    },
+    problem: "Supermarket shoppers needed faster ingredient and product guidance without waiting on manual customer service.",
+    decision: "Paired a cross-platform Flutter client with a Node.js + Express REST API on Vercel, Neon PostgreSQL, and Together AI chat.",
+    result: "Shipped a working real-time AI market assistant MVP improving customer-service workflow efficiency across devices.",
+    myPart: "Mobile Full-stack Developer — Flutter UI, user auth, REST API, Neon DB, and Together AI integration.",
+  },
+  {
+    ...PROJECTS[3],
+    id: "educational-puzzle-game",
+    featured: true,
+    badge: "Phaser JS · Freelance",
+    category: "Web3 & Web",
+    subtitle: "Gamified classroom puzzles · Quizzes & crosswords",
+    liveLabel: "Open live app",
+    outcomeHighlight:
+      "Delivered live on Vercel 2 weeks ahead of schedule uniting video lessons, quizzes, crosswords, and drag-and-drop scoring.",
+    roleHighlight: "Freelance Game Developer — Phaser JS game architecture, interactive affordances & Vercel deploy.",
+    media: {
+      kind: "desktop-screenshot",
+      src: "/projects/puzzle-quest-desktop.webp",
+      alt: "Puzzle Quest Game live Phaser JS educational browser game interface",
+      caption: "Live product screenshot · puzzle-game2-new.vercel.app",
+    },
+    problem: "Classroom learners needed engaging interactive media instead of static worksheets for drills and review.",
+    decision: "Built a browser-playable Phaser JS game uniting video lessons, quizzes, crosswords, and drag-and-drop puzzles with live scoring.",
+    result: "Shipped live on Vercel two weeks ahead of schedule with strong classroom engagement and positive client feedback.",
+    myPart: "Freelance Game Developer — game architecture, UI affordance design, scoring logic, and Vercel deployment.",
+  },
+  {
+    ...PROJECTS[5],
+    id: "bentoapps",
+    featured: false,
+    badge: "Node.js · PostgreSQL · Docker",
+    category: "Backend & Tools",
+    subtitle: "Scalable workflow & payment REST API",
+    outcomeHighlight:
+      "Containerized Node.js + PostgreSQL backend covering CRUD workflows, JWT security, payment hooks, and automated CI/CD.",
+    roleHighlight: "Backend Engineer — database schema, REST endpoints, JWT auth, payment flow & GitHub Actions.",
+    media: {
+      kind: "architecture",
+      label: "Backend Architecture · REST + CI/CD",
+      headline: "Modular Workflow & Payment Service",
+      steps: [
+        {
+          stage: "01 · Gateway",
+          title: "Express REST + JWT Auth",
+          detail: "Token-secured CRUD endpoints and payment integration hooks",
+        },
+        {
+          stage: "02 · Storage",
+          title: "PostgreSQL Relational Schema",
+          detail: "Structured transaction and workflow persistence",
+        },
+        {
+          stage: "03 · Delivery",
+          title: "Docker + GitHub Actions",
+          detail: "Containerized builds with automated deployment checks",
+        },
+      ],
+      caption: "Backend service architecture · Source code on GitHub",
+    },
+    problem: "Growing apps needed a secure, repeatable backend foundation covering CRUD workflows, auth, and payment hooks.",
+    decision: "Designed a modular Node.js + Express + PostgreSQL API secured with JWT auth, Docker containers, and GitHub Actions CI/CD.",
+    result: "Produced a clean, production-ready backend architecture built for automated deploys and straightforward scaling.",
+    myPart: "Backend Engineer — database schema, REST endpoints, JWT security, payment integration, and CI/CD container pipeline.",
+  },
+  {
+    ...PROJECTS[4],
+    live: undefined, // snoorefi.syaad.dev currently unreachable; keep verified GitHub org link only
+    id: "napnad",
+    featured: false,
+    badge: "Next.js · Web3 · IPFS",
+    category: "Web3 & Web",
+    subtitle: "Privacy-first sleep habit rewards · Sleep2Earn",
+    outcomeHighlight:
+      "Built Web3 Sleep2Earn prototype rewarding sleep milestones while keeping health data private via IPFS.",
+    roleHighlight: "Full-stack & Web3 Engineer — Next.js UI, Express API, Docker packaging, Ethers.js & IPFS.",
+    media: {
+      kind: "architecture",
+      label: "System Architecture · Web3 Full-stack",
+      headline: "Privacy-First Sleep2Earn Flow",
+      steps: [
+        {
+          stage: "01 · Frontend",
+          title: "Next.js + Tailwind Client",
+          detail: "Sleep goal tracking interface and wallet reward views",
+        },
+        {
+          stage: "02 · Backend",
+          title: "Node.js + PostgreSQL + Docker",
+          detail: "Milestone verification service in containerized deployment",
+        },
+        {
+          stage: "03 · Web3",
+          title: "Ethers.js + IPFS Storage",
+          detail: "Private health records with transparent on-chain reward logic",
+        },
+      ],
+      caption: "Architecture overview · Repositories on GitHub",
+    },
+    problem: "People struggling with sleep deprivation lacked motivating feedback loops that still respected health-data privacy.",
+    decision: "Architected a Next.js + Node/Express + PostgreSQL Web3 app rewarding sleep milestones using Ethers.js and decentralized IPFS storage.",
+    result: "Built a Web3 Sleep2Earn prototype keeping user health records private while rewarding consistent sleep goals.",
+    myPart: "Full-stack & Web3 engineer — frontend integration, REST backend, Docker packaging, and Ethers.js/IPFS wiring.",
+  },
+  {
+    ...PROJECTS[7],
+    id: "noted-app",
+    featured: false,
+    badge: "Next.js · OpenAI",
+    category: "Web3 & Web",
+    subtitle: "Minimalist AI-assisted notes & tasks",
+    outcomeHighlight:
+      "Fast Google Keep-inspired Next.js workspace with OpenAI suggestions, summaries, and automated CI checks.",
+    roleHighlight: "Frontend & Full-stack Developer — UI system, state management, AI summaries & GitHub Actions.",
+    media: {
+      kind: "architecture",
+      label: "Application Flow · Next.js + AI",
+      headline: "Fast Capture & AI Note Summarizer",
+      steps: [
+        {
+          stage: "01 · Capture",
+          title: "Minimalist Notes & To-Do UI",
+          detail: "Quick note cards and checklists built in Next.js + Tailwind",
+        },
+        {
+          stage: "02 · Assist",
+          title: "OpenAI Suggestions & Summaries",
+          detail: "Distills long notes into clear action items automatically",
+        },
+        {
+          stage: "03 · Quality",
+          title: "Vite + GitHub Actions",
+          detail: "Automated build verification on every commit",
+        },
+      ],
+      caption: "Architecture overview · Source code on GitHub",
+    },
+    problem: "Everyday note-taking quickly turns cluttered without fast capture and intelligent summarization.",
+    decision: "Created a clean Google Keep-inspired Next.js + Tailwind interface enhanced with OpenAI suggestions and summaries.",
+    result: "Shipped a fast, clutter-free notes and to-do workspace backed by automated GitHub Actions checks.",
+    myPart: "Frontend & Full-stack Developer — UI system, state flow, AI suggestion UX, and CI pipeline.",
+  },
+  {
+    ...PROJECTS[8],
+    id: "dicostory",
+    featured: false,
+    badge: "Kotlin · Android · Maps",
+    category: "Mobile & AI",
+    subtitle: "Location-aware Android storytelling app",
+    outcomeHighlight:
+      "Native Kotlin Android capstone with auth, photo story uploads, live search, and interactive map pin discovery.",
+    roleHighlight: "Android Developer — Kotlin architecture, REST API networking, Maps UX & GitHub Actions CI.",
+    media: {
+      kind: "architecture",
+      label: "Android Architecture · Kotlin + Maps",
+      headline: "Location-Aware Story Feed",
+      steps: [
+        {
+          stage: "01 · Auth & Capture",
+          title: "Kotlin Custom Views + Camera",
+          detail: "Real-time input validation, login session & photo story creation",
+        },
+        {
+          stage: "02 · Discovery",
+          title: "Interactive Story Map",
+          detail: "Browse community stories geographically with real-time search",
+        },
+        {
+          stage: "03 · Pipeline",
+          title: "REST API + GitHub Actions",
+          detail: "Authenticated feed networking with automated Android CI builds",
+        },
+      ],
+      caption: "Android Intermediate capstone · Source code on GitHub",
+    },
+    problem: "Users wanted a native Android way to publish visual stories and discover nearby moments on an interactive map.",
+    decision: "Implemented authentication, camera/story uploads, real-time search, likes, and interactive map pins in native Kotlin.",
+    result: "Completed Android Intermediate capstone featuring smooth map discovery and automated GitHub Actions builds.",
+    myPart: "Android Developer — Kotlin architecture, REST API integration, map experience, and CI workflow.",
+  },
+  {
+    ...PROJECTS[9],
+    id: "guser",
+    featured: false,
+    badge: "Kotlin · GitHub API",
+    category: "Backend & Tools",
+    subtitle: "Native Android GitHub profile explorer",
+    outcomeHighlight:
+      "Fast native Android GitHub explorer with live profile search, detail views, and local favorite bookmarks.",
+    roleHighlight: "Android Developer — Kotlin UI, GitHub REST networking, local persistence & CI workflow.",
+    media: {
+      kind: "architecture",
+      label: "Android Client · Kotlin + REST",
+      headline: "Native GitHub Developer Explorer",
+      steps: [
+        {
+          stage: "01 · Search",
+          title: "Live GitHub API Lookup",
+          detail: "Instant profile search with crisp loading and empty states",
+        },
+        {
+          stage: "02 · Inspect",
+          title: "Developer Profile Views",
+          detail: "Followers, following, and repository metadata on native screens",
+        },
+        {
+          stage: "03 · Persist",
+          title: "Local Favorite Bookmarks",
+          detail: "Offline-friendly bookmarking verified with GitHub Actions",
+        },
+      ],
+      caption: "Android Fundamental capstone · Source code on GitHub",
+    },
+    problem: "Browsing developer profiles and saving favorite GitHub accounts on mobile needed a crisp, responsive native client.",
+    decision: "Built a Kotlin Android explorer with instant GitHub API search, detailed profile views, and local favorite bookmarks.",
+    result: "Delivered a fast Android Fundamental capstone with reliable API caching and clean UI states.",
+    myPart: "Android Developer — Kotlin UI, GitHub API networking, local persistence, and GitHub Actions.",
+  },
+  {
+    ...PROJECTS[10],
+    id: "gpacal",
+    featured: false,
+    badge: "HTML · CSS · JS",
+    category: "Backend & Tools",
+    subtitle: "Student IPS & IPK academic GPA calculator",
+    liveLabel: "Open live app",
+    outcomeHighlight:
+      "Lightweight zero-dependency web calculator deployed on Netlify for instant semester (IPS) and cumulative (IPK) GPA checks.",
+    roleHighlight: "Sole Developer — UI design, IPS/IPK calculation logic, and Netlify static deployment.",
+    media: {
+      kind: "desktop-screenshot",
+      src: "/projects/gpacal-desktop.webp",
+      alt: "GPACAL student IPS and IPK GPA calculator web interface on Netlify",
+      caption: "Live product screenshot · Netlify deployment",
+    },
+    problem: "University students needed a quick, zero-friction tool to simulate semester (IPS) and cumulative (IPK) GPA.",
+    decision: "Built a lightweight vanilla HTML, CSS, and JavaScript calculator deployed statically on Netlify for instant loads.",
+    result: "Live student utility accessible on any phone or laptop with immediate semester and cumulative calculations.",
+    myPart: "Sole Developer — UI design, GPA calculation logic, and Netlify deployment.",
+  },
+]
+
+export const CORE_STACK_GROUPS: SkillGroup[] = [
+  SKILLS[0],
+  SKILLS[1],
+  {
+    id: "tools",
+    title: "Tools & Cloud",
+    items: ["Git & GitHub", "Docker", "Postman", "Figma", "Android Studio", "VS Code"],
+  },
+]
+
+export const EDUCATION = {
+  degree: "Bachelor of Informatics (S.Kom / Technology Information)",
+  school: "Universitas Kristen Duta Wacana",
+  period: "2021 — 06/2025",
+  gpa: "GPA 3.54",
+}
+
+export const CERTIFICATES = [
+  { name: "Mobile Development", issuer: "Bangkit Academy (Google, GoTo, Traveloka & Kemendikbudristek)" },
+  { name: "IT Specialist — Database", issuer: "Certiport" },
+  { name: "Android with Jetpack Compose", issuer: "Dicoding" },
+  { name: "Android Intermediate", issuer: "Dicoding" },
+  { name: "SOLID Programming Principles", issuer: "Dicoding" },
+]
+
